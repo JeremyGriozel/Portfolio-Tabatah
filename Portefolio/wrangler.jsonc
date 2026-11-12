@@ -1,7 +1,9 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "portfolio-tabatah",
-	"main": "@astrojs/cloudflare/entrypoints/server",
+	"main": "./src/worker.ts",
+	"durable_objects": { "bindings": [{ "name": "CONTACT_GUARD", "class_name": "ContactGuard" }] },
+	"migrations": [{ "tag": "contact-security-v1", "new_sqlite_classes": ["ContactGuard"] }],
 	"compatibility_date": "2026-08-12",
 	"compatibility_flags": ["nodejs_compat"],
 	"assets": {

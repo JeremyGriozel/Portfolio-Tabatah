@@ -113,9 +113,29 @@ La route `POST /api/contact` valide les champs et le honeypot, puis appelle l'AP
 
 L'expéditeur configuré est `contact@tabatah-lux.fr`. L'adresse du visiteur est utilisée uniquement comme `Reply-To`.
 
-## Protection anti-spam future
+## Sécurité du formulaire
 
-Le formulaire utilise déjà un honeypot et une validation serveur. Cloudflare Turnstile pourra être ajouté ultérieurement avec une clé de site publique côté formulaire et une clé secrète côté Worker, sans changer l'architecture d'envoi.
+Le bouton Envoyer ouvre une modale accessible. Un Web Worker local calcule une preuve de travail SHA-256 (recherche de préimage bornée, selon le principe d'ALTCHA). Le défi aléatoire est créé et conservé côté serveur, lié à l'IP, valable cinq minutes et consommé une seule fois. Aucun CDN, compte, secret ou service anti-bot externe n'est nécessaire. Le calcul est annulé lorsque la modale est fermée. Les champs restent renseignés en cas d'erreur.
+
+La bibliothèque ALTCHA n'est pas ajoutée : les primitives Web Crypto natives suffisent à ce protocole restreint, dont l'authenticité et l'usage unique reposent sur le stockage serveur du défi. Une preuve de travail augmente le coût des robots ; elle ne prouve pas l'identité humaine et ne remplace pas les quotas.
+
+`src/lib/contact-security.ts` centralise les valeurs : 3 réservations d'envoi/IP/heure, 10/IP/24 h, 3/e-mail/24 h et 60 secondes entre deux réservations. Cinq échecs en quinze minutes bloquent les vérifications trente minutes. La génération est limitée à douze défis/IP/quinze minutes et 2 000 défis/heure pour l'ensemble du site. Les fenêtres sont glissantes, indépendantes du navigateur.
+
+Le Durable Object `ContactGuard` utilise SQLite et `transactionSync` pour réserver simultanément les quotas IP et e-mail et consommer le défi. La réservation précède Resend. Par prudence, les envois refusés ou dont le résultat est incertain restent comptabilisés : un délai réseau peut survenir après acceptation par Resend. Une clé d'idempotence est également transmise à Resend. Les IP et adresses e-mail des compteurs sont hachées avec un sel aléatoire persistant interne ; le contenu des messages n'est pas conservé dans SQLite. Les événements expirés sont purgés lors des requêtes suivantes.
+
+Le Worker vérifie aussi l'origine, le type et la taille réelle du corps HTTP (même sans Content-Length), les champs, les caractères de contrôle et le honeypot. Les réponses sont sans cache ; les dépassements renvoient 429. Les détails internes et secrets ne sont jamais retournés.
+
+### Activation Cloudflare
+
+Le point d'entrée `src/worker.ts` réexporte le serveur Astro et le Durable Object. `wrangler.jsonc` déclare le binding `CONTACT_GUARD` et la migration SQLite `contact-security-v1`. Le prochain déploiement normal avec Wrangler crée ce stockage dans le même Worker ; ne pas retirer la migration ni changer le nom de l'objet pour contourner les quotas. Aucun déploiement n'est réalisé par les tests. Cette fonctionnalité utilise les quotas Cloudflare Durable Objects SQLite, disponibles dans l'offre gratuite ; vérifier les plafonds du compte dans Cloudflare.
+
+La clé `RESEND_API_KEY` existante reste nécessaire uniquement pour l'e-mail. En local, les compteurs sont persistés dans `.wrangler/` (ignoré par Git). Un redémarrage ou rechargement de page ne les efface pas.
+
+Références officielles : [point d'entrée Cloudflare pour Astro](https://docs.astro.build/en/guides/integrations-guide/cloudflare/), [transactions SQLite des Durable Objects](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/).
+
+### Validation
+
+`node tests/contact-security.mjs` vérifie les quotas, expiration, IP, rejeu, concurrence, persistance et l'adapter SQLite avec Resend simulé. Aucun e-mail réel n'est envoyé. `npm run build` vérifie l'intégration Astro/Cloudflare. Après publication, effectuer un seul test réel autorisé depuis Contact et vérifier la réception ; les contrôles automatisés n'affirment pas une livraison réelle.
 
 ## Mise à jour du contenu
 

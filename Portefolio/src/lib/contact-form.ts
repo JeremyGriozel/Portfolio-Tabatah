@@ -22,6 +22,9 @@ export function validateContactForm(input: unknown): ContactFormPayload | null {
 	if (!input || typeof input !== 'object') return null;
 
 	const values = input as Record<string, unknown>;
+	for (const field of ['name', 'email', 'subject', 'message'] as const) {
+		if (typeof values[field] !== 'string' || values[field].length > contactFormLimits[field]) return null;
+	}
 	const payload = {
 		name: getTextValue(values.name).trim().replace(/\s+/g, ' '),
 		email: getTextValue(values.email).trim().toLowerCase(),
@@ -31,6 +34,8 @@ export function validateContactForm(input: unknown): ContactFormPayload | null {
 	};
 
 	if (payload.website) return payload;
+	if (/[\u0000-\u001f\u007f]/.test(payload.name + payload.email + payload.subject)) return null;
+	if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(payload.message)) return null;
 	if (!payload.name || payload.name.length > contactFormLimits.name) return null;
 	if (!payload.email || payload.email.length > contactFormLimits.email || !emailPattern.test(payload.email)) return null;
 	if (!payload.subject || payload.subject.length > contactFormLimits.subject) return null;

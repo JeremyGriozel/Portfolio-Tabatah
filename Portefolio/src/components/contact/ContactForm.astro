@@ -59,45 +59,89 @@ const { copy } = Astro.props;
 	<div><Button type="submit">{copy.submitLabel}</Button></div>
 </form>
 
+<dialog class="contact-security" aria-labelledby="security-title" aria-describedby="security-description" data-security-dialog>
+	<div class="contact-security__content">
+		<h2 id="security-title">Vérification de sécurité</h2>
+		<p id="security-description">Confirmez la vérification pour envoyer votre message.</p>
+		<p role="status" aria-live="polite" data-security-status></p>
+		<div class="cluster">
+			<button class="button" type="button" data-security-start>Vérifier et envoyer</button>
+			<button class="button button--secondary" type="button" data-security-close>Fermer</button>
+		</div>
+	</div>
+</dialog>
+
+<style>
+	.contact-security { width: min(32rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow-y: auto; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-small); color: var(--color-text); background: var(--color-surface); }
+	.contact-security::backdrop { background: var(--color-image-overlay); }
+	.contact-security__content { display: grid; gap: var(--space-lg); padding: clamp(var(--space-md), 5vw, var(--space-xl)); }
+	.contact-security h2 { font-size: var(--font-size-h3); }
+</style>
+
 <script>
+	import ProofWorker from '../../lib/contact-proof.worker?worker';
 	document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
-		form.addEventListener('submit', async (event) => {
+		const dialog = document.querySelector<HTMLDialogElement>('[data-security-dialog]');
+		const start = dialog?.querySelector<HTMLButtonElement>('[data-security-start]');
+		const close = dialog?.querySelector<HTMLButtonElement>('[data-security-close]');
+		const verificationStatus = dialog?.querySelector<HTMLElement>('[data-security-status]');
+		const status = form.querySelector<HTMLElement>('[data-form-status]');
+		const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+		if (!dialog || !start || !close || !verificationStatus || !status || !submit) return;
+		const errorMessage = form.dataset.errorMessage ?? 'Une erreur est survenue. Veuillez réessayer.';
+		let worker: Worker | undefined;
+		let controller: AbortController | undefined;
+		let generation = 0;
+		let sending = false;
+		const release = () => { worker?.terminate(); worker = undefined; controller?.abort(); controller = undefined; start.disabled = false; };
+		dialog.addEventListener('close', () => { generation++; release(); if (!sending) { submit.disabled = false; submit.focus(); } });
+		close.addEventListener('click', () => dialog.close());
+		form.addEventListener('submit', (event) => {
 			event.preventDefault();
-			const status = form.querySelector<HTMLElement>('[data-form-status]');
-			const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-			if (!status || !submitButton || form.dataset.submitting === 'true') return;
-
-			const defaultLabel = submitButton.textContent ?? '';
-			const sendingMessage = form.dataset.sendingMessage ?? 'Envoi en cours...';
-			const successMessage = form.dataset.successMessage ?? 'Votre message a bien été envoyé.';
-			const errorMessage = form.dataset.errorMessage ?? 'Une erreur est survenue. Veuillez réessayer.';
-
-			form.dataset.submitting = 'true';
-			submitButton.disabled = true;
-			submitButton.textContent = sendingMessage;
-			status.hidden = false;
-			status.textContent = sendingMessage;
-
+			if (sending || dialog.open || !form.reportValidity()) return;
+			verificationStatus.textContent = '';
+			submit.disabled = true;
+			dialog.showModal();
+			start.focus();
+		});
+		start.addEventListener('click', async () => {
+			if (start.disabled) return;
+			start.disabled = true;
+			const current = ++generation;
+			controller = new AbortController();
+			verificationStatus.textContent = 'Vérification en cours…';
 			try {
-				const formData = new FormData(form);
-				const response = await fetch(form.action, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(Object.fromEntries(formData)),
+				const response = await fetch('/api/contact-challenge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: controller.signal });
+				const result = await response.json();
+				if (!response.ok || !result.challenge) throw new Error(response.status === 429 ? 'limit' : 'verification');
+				if (current !== generation) return;
+				const number = await new Promise<number>((resolve, reject) => {
+					worker = new ProofWorker();
+					worker.onmessage = ({ data }) => data.error ? reject(new Error('verification')) : resolve(data.number);
+					worker.onerror = () => reject(new Error('verification'));
+					controller?.signal.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')), { once: true });
+					worker.postMessage(result.challenge);
 				});
-				const result = await response.json().catch(() => null);
-
-				if (!response.ok || !result?.success) throw new Error('Contact request failed');
-
-				status.textContent = successMessage;
+				if (current !== generation) return;
+				verificationStatus.textContent = 'Vérification réussie.';
+				sending = true;
+				dialog.close();
+				status.hidden = false;
+				status.textContent = form.dataset.sendingMessage ?? 'Envoi en cours…';
+				const send = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), proof: { id: result.challenge.id, number } }) });
+				const sent = await send.json();
+				if (!send.ok || !sent.success) throw new Error(send.status === 429 ? 'limit' : 'send');
+				status.textContent = form.dataset.successMessage ?? 'Votre message a bien été envoyé.';
 				form.reset();
-			} catch {
-				status.textContent = errorMessage;
+			} catch (error) {
+				if (error instanceof DOMException && error.name === 'AbortError') return;
+				const message = error instanceof Error && error.message === 'limit' ? 'Vous avez effectué trop de tentatives. Veuillez réessayer ultérieurement.' : errorMessage;
+				if (dialog.open) verificationStatus.textContent = message;
+				else { status.hidden = false; status.textContent = message; }
 			} finally {
-				delete form.dataset.submitting;
-				submitButton.disabled = false;
-				submitButton.textContent = defaultLabel;
-				status.focus({ preventScroll: true });
+				if (current === generation || sending) release();
+				if (sending) { sending = false; submit.disabled = false; status.focus({ preventScroll: true }); }
 			}
 		});
 	});
