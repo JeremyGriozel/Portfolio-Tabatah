@@ -7,24 +7,24 @@
       "quote": "De l'instant à l'éternel.",
       "images": [
         {
-          "src": "/images/home/carousel/home/carousel/images/0/src.jpeg",
-          "alt": "carousel-1"
+          "src": "/images/home/carousel/home/carousel/images/0/src.jpg",
+          "alt": "photographie abstraite de l'eau"
         },
         {
-          "src": "/images/home/carousel/home/carousel/images/1/src.jpeg",
-          "alt": "carousel-3"
+          "src": "/images/home/carousel/home/carousel/images/1/src.jpg",
+          "alt": "macro abeille sur fleur de décembre"
         },
         {
           "src": "/images/home/carousel/home/carousel/images/2/src.jpeg",
-          "alt": "carousel-5"
+          "alt": "macro d'un bourdon sur une fleur de cerisier"
         },
         {
           "src": "/images/home/carousel/home/carousel/images/3/src.jpeg",
-          "alt": "carousel-7"
+          "alt": "magnifique fleurs jardin botanique de Genève"
         },
         {
           "src": "/images/home/carousel/home/carousel/images/4/src.jpeg",
-          "alt": "carousel-8"
+          "alt": "macro d'un bourdon sur une fleur de cerisier 2"
         }
       ]
     },
@@ -32,7 +32,7 @@
       "eyebrow": "Qui suis-je ?",
       "title": "Tabatah Lux",
       "profession": "Photographe indépendante & illustratrice digitale",
-      "intro": "Directrice artistique à travers mes différents projets, j'explore de nouvelles idées ainsi que la création de visuels uniques.",
+      "intro": "Directrice artistique à travers mes différents projets, photographe, et illustratrice dans le Vaucluse. \nJe réalise des mises en scène de portraits, ainsi que de la macro, avec une même exigence de lumière et d'ambiance.",
       "primaryActionLabel": "Découvrir mes projets",
       "secondaryActionLabel": "Voir mon CV"
     },
@@ -40,7 +40,7 @@
       "eyebrow": "À propos",
       "title": "Projets créatifs et collaborations",
       "paragraphs": [
-        "Je suis à la recherche d'opportunités professionnelles dans les domaines de la photographie et de l'illustration.",
+        "Je développe aujourd'hui une activité professionnelle et j'accueille les demandes d'illustrations, de photographies de portraits, de séances à thème et de collaborations avec des artistes, des marques ou des lieux.",
         "Ma pratique s'articule autour du travail de la lumière, des couleurs et des ambiances, avec une volonté de développer une identité visuelle personnelle."
       ],
       "linkLabel": "Consulter le CV"
