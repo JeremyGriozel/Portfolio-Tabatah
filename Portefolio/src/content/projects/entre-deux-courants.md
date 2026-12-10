@@ -40,6 +40,9 @@ gallery:
   - src: /images/projects/entre-deux-courants/gallery/0/src.jpg
     alt: eau abstrait photographie provence mouvement courant
     tags: []
+  - src: /images/projects/entre-deux-courants/gallery/1/src.jpg
+    alt: eau abstrait photographie provence mouvement courant
+    tags: []
 tools:
   - Pose longue
   - Canon EOS 2000D
