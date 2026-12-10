@@ -36,7 +36,10 @@ cover:
     longue./Surface d'eau en mouvement, lignes de lumière blanches sur fond
     violet, pierre moussue à droite.
   aspect: landscape
-gallery: []
+gallery:
+  - src: /images/projects/entre-deux-courants/gallery/0/src.jpg
+    alt: eau abstrait photographie provence mouvement courant
+    tags: []
 tools:
   - Pose longue
   - Canon EOS 2000D
