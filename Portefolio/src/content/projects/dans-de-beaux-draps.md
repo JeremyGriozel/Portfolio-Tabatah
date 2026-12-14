@@ -39,7 +39,34 @@ cover:
     Photographie série stage photo raymond martinez arles 2026 octobre marché de
     Arles
   aspect: portrait
-gallery: []
+gallery:
+  - src: /images/projects/dans-de-beaux-draps/gallery/0/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
+  - src: /images/projects/dans-de-beaux-draps/gallery/1/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
+  - src: /images/projects/dans-de-beaux-draps/gallery/2/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
+  - src: /images/projects/dans-de-beaux-draps/gallery/3/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
+  - src: /images/projects/dans-de-beaux-draps/gallery/4/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
+  - src: /images/projects/dans-de-beaux-draps/gallery/5/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
+  - src: /images/projects/dans-de-beaux-draps/gallery/6/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
+  - src: /images/projects/dans-de-beaux-draps/gallery/7/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
+  - src: /images/projects/dans-de-beaux-draps/gallery/8/src.jpg
+    alt: photographie arles stage photo draps et tissus marché
+    tags: []
 tools:
   - lumière ambiante
   - Lightroom
