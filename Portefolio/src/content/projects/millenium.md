@@ -35,8 +35,56 @@ detailedDescription: >-
 cover:
   src: /images/projects/millenium/cover/src.jpg
   alt: Y2K modele 2000's photoshoot vintage portrait fashion millenium
-  aspect: auto
-gallery: []
+  aspect: portrait
+gallery:
+  - src: /images/projects/millenium/gallery/0/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/1/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/2/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/3/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/4/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/5/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/6/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/7/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/8/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/9/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/10/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/11/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/12/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/13/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/14/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
+  - src: /images/projects/millenium/gallery/15/src.jpg
+    alt: photoshoot Y2K 2000's girl fashion model
+    tags: []
 tools:
   - flash direct
   - Canon EOS 2000D
